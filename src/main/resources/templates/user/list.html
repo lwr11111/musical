@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>用户列表</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:"Microsoft YaHei",sans-serif; background:#f5f7fa; padding:24px; }
+        h3 { color:#2c3e50; margin-bottom:16px; border-bottom:2px solid #3498db; padding-bottom:8px; }
+        .toolbar { margin-bottom:16px; }
+        .toolbar a {
+            display:inline-block; padding:8px 20px; background:#3498db; color:#fff;
+            text-decoration:none; border-radius:4px; font-size:14px;
+        }
+        .toolbar a:hover { background:#2980b9; }
+        table { width:100%; border-collapse:collapse; background:#fff; border-radius:6px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,0.06); }
+        th { background:#34495e; color:#fff; padding:12px 14px; text-align:left; font-size:14px; }
+        td { padding:10px 14px; border-bottom:1px solid #ecf0f1; font-size:13px; }
+        tr:hover { background:#f8f9fa; }
+        .btn { padding:4px 12px; border-radius:3px; text-decoration:none; font-size:12px; margin-right:6px; }
+        .btn-edit { background:#27ae60; color:#fff; }
+        .btn-del { background:#e74c3c; color:#fff; }
+        .msg { color:#27ae60; margin-bottom:12px; font-size:14px; }
+    </style>
+</head>
+<body>
+<h3>👥 用户列表</h3>
+
+<div class="msg" th:if="${msg}" th:text="${msg}"></div>
+
+<div class="toolbar">
+    <a href="/user/addPage">➕ 新增用户</a>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>用户名</th>
+            <th>邮箱</th>
+            <th>手机号</th>
+            <th>状态</th>
+            <th>创建时间</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="user : ${userList}">
+            <td th:text="${user.id}">1</td>
+            <td th:text="${user.username}">admin</td>
+            <td th:text="${user.email}">admin@example.com</td>
+            <td th:text="${user.phone}">13800000001</td>
+            <td>
+                <span th:if="${user.status == 1}" style="color:#27ae60;">启用</span>
+                <span th:if="${user.status == 0}" style="color:#e74c3c;">禁用</span>
+            </td>
+            <td th:text="${#dates.format(user.createTime, 'yyyy-MM-dd HH:mm')}">2024-01-01 12:00</td>
+            <td>
+                <a class="btn btn-edit" th:href="@{/user/editPage/{id}(id=${user.id})}">编辑</a>
+                <a class="btn btn-del" th:href="@{/user/delete/{id}(id=${user.id})}"
+                   onclick="return confirm('确定删除该用户吗？')">删除</a>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(userList)}">
+            <td colspan="7" style="text-align:center;color:#95a5a6;padding:30px;">暂无用户数据</td>
+        </tr>
+    </tbody>
+</table>
+</body>
+</html>

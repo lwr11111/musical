@@ -1,0 +1,52 @@
+# ============================================================
+# 智慧商品信息管理系统 - 生产环境配置
+# ============================================================
+
+server:
+  port: 80   # 生产环境使用 80 端口
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 生产数据库地址（部署时修改为实际 IP）
+    url: jdbc:mysql://192.168.1.100:3306/smartshop_prd?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Shanghai
+    username: smartshop_app
+    password: YourProductionPwd123!
+
+  redis:
+    host: 192.168.1.100       # 生产 Redis 地址
+    port: 6379
+    password: RedisPwd123!    # 生产环境需设置密码
+    database: 0
+    timeout: 5000ms
+    lettuce:
+      pool:
+        max-active: 32
+        max-idle: 16
+        min-idle: 4
+        max-wait: 3000ms
+
+  thymeleaf:
+    cache: true               # 生产环境开启缓存，提升性能
+    prefix: classpath:/templates/
+    suffix: .html
+    encoding: UTF-8
+    mode: HTML
+
+mybatis:
+  type-aliases-package: com.example.smartshop.entity
+  mapper-locations: classpath:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    # 生产环境不打印 SQL
+
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+  params: count=countSql
+
+logging:
+  level:
+    com.example.smartshop: info    # 生产环境 INFO
+    root: warn

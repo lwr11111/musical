@@ -1,0 +1,64 @@
+# ============================================================
+# 智慧商品信息管理系统 - 开发环境配置
+# 数据库：localhost 3306 / Redis：localhost 6379
+# ============================================================
+
+# ==================== 1. 服务器端口 ====================
+server:
+  port: 8080
+
+# ==================== 2. 数据源配置 ====================
+spring:
+  datasource:
+    # MySQL 8.x 驱动类名（如使用 MySQL 5.x 请改为 com.mysql.jdbc.Driver）
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库连接地址：建议先创建名为 smartshop_dev 的数据库
+    url: jdbc:mysql://129.204.142.57:3306/smartshop_dev?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: Bigdata22!
+
+  # ==================== 3. Redis 配置 ====================
+  redis:
+    host: localhost
+    port: 6379
+    password:           # 本地 Redis 无密码则留空
+    database: 0
+    timeout: 5000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+        max-wait: -1ms
+
+  # ==================== 4. Thymeleaf 模板配置 ====================
+  thymeleaf:
+    cache: false        # 开发环境关闭缓存，方便热刷新
+    prefix: classpath:/templates/
+    suffix: .html
+    encoding: UTF-8
+    mode: HTML
+
+# ==================== 5. MyBatis 配置 ====================
+mybatis:
+  # 实体类别名包（省略全限定名）
+  type-aliases-package: com.example.smartshop.entity
+  # XML 映射文件路径
+  mapper-locations: classpath:mapper/**/*.xml
+  # 开启下划线自动转驼峰映射（如 user_name -> userName）
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 开发环境打印 SQL
+
+# ==================== 6. PageHelper 分页插件配置 ====================
+pagehelper:
+  helper-dialect: mysql        # 数据库方言
+  reasonable: true             # 分页合理化（pageNum<=0 查第一页，超过总页数查最后一页）
+  support-methods-arguments: true
+  params: count=countSql
+
+# ==================== 7. 日志级别（开发环境 DEBUG）====================
+logging:
+  level:
+    com.example.smartshop: debug
+    org.springframework.security: debug

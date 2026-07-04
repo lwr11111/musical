@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>系统首页</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei","微软雅黑",sans-serif;
+            background: #f5f7fa; padding: 32px;
+        }
+        .welcome-card {
+            background: #fff; border-radius: 8px;
+            padding: 40px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            max-width: 800px; margin: 60px auto 0;
+            text-align: center;
+        }
+        .welcome-card h1 {
+            font-size: 28px; color: #2c3e50; margin-bottom: 16px;
+        }
+        .welcome-card .subtitle {
+            font-size: 15px; color: #7f8c8d; margin-bottom: 32px;
+        }
+        .welcome-card .info-grid {
+            display: flex; justify-content: center; gap: 40px;
+            margin-top: 24px;
+        }
+        .info-grid .item {
+            text-align: center;
+        }
+        .info-grid .item .num {
+            font-size: 36px; font-weight: bold; color: #3498db;
+        }
+        .info-grid .item .label {
+            font-size: 13px; color: #95a5a6; margin-top: 4px;
+        }
+        .tech-stack {
+            margin-top: 40px; padding-top: 24px;
+            border-top: 1px solid #ecf0f1;
+            text-align: left; font-size: 14px; color: #7f8c8d;
+            line-height: 2;
+        }
+        .tech-stack strong { color: #2c3e50; }
+    </style>
+</head>
+<body>
+
+<div class="welcome-card">
+    <h1>🏠 欢迎使用智慧商品信息管理系统</h1>
+    <p class="subtitle">Smart Product Management System</p>
+
+    <div class="info-grid">
+        <div class="item">
+            <div class="num" th:text="${productCount}">0</div>
+            <div class="label">商品总数</div>
+        </div>
+        <div class="item">
+            <div class="num" th:text="${categoryCount}">0</div>
+            <div class="label">分类总数</div>
+        </div>
+        <div class="item">
+            <div class="num" th:text="${userCount}">0</div>
+            <div class="label">用户总数</div>
+        </div>
+    </div>
+
+    <div class="tech-stack">
+        <p><strong>技术栈：</strong></p>
+        <p>📌 后端：Spring Boot 2.7.18 + MyBatis + MySQL + Redis + Spring Security</p>
+        <p>📌 前端：Thymeleaf 模板引擎 + iframe 伪单页架构</p>
+        <p>📌 插件：PageHelper 物理分页</p>
+        <p><br>请使用左侧导航栏浏览各功能模块。</p>
+    </div>
+</div>
+
+</body>
+</html>

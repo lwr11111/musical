@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    ProductMapper.xml — 商品动态 SQL 映射文件
+    用于阶段三：多条件组合查询（分类筛选、名称模糊搜索、价格区间）
+-->
+<mapper namespace="com.example.smartshop.mapper.ProductMapper">
+
+    <!--
+        结果集映射：将数据库列映射到 Product 实体属性
+        category_name 映射到 categoryName（关联属性）
+    -->
+    <resultMap id="ProductWithCategoryMap" type="com.example.smartshop.entity.Product">
+        <id     property="id"           column="id"/>
+        <result property="name"         column="name"/>
+        <result property="price"        column="price"/>
+        <result property="stock"        column="stock"/>
+        <result property="categoryId"   column="category_id"/>
+        <result property="description"  column="description"/>
+        <result property="image"        column="image"/>
+        <result property="createTime"   column="create_time"/>
+        <result property="updateTime"   column="update_time"/>
+        <result property="categoryName" column="category_name"/>
+    </resultMap>
+
+    <!--
+        动态多条件查询
+        参数：name（商品名称模糊搜索）、categoryId（分类筛选）、
+              minPrice / maxPrice（价格区间）
+        使用 <where> 标签自动处理 AND 前缀
+    -->
+    <select id="findByCondition" resultMap="ProductWithCategoryMap">
+        SELECT p.id, p.name, p.price, p.stock, p.category_id,
+               p.description, p.image, p.create_time, p.update_time,
+               c.name AS category_name
+        FROM product p
+        LEFT JOIN category c ON p.category_id = c.id
+        <where>
+            <!-- 商品名称模糊搜索 -->
+            <if test="name != null and name != ''">
+                AND p.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <!-- 分类筛选 -->
+            <if test="categoryId != null and categoryId > 0">
+                AND p.category_id = #{categoryId}
+            </if>
+            <!-- 最低价格 -->
+            <if test="minPrice != null">
+                AND p.price &gt;= #{minPrice}
+            </if>
+            <!-- 最高价格 -->
+            <if test="maxPrice != null">
+                AND p.price &lt;= #{maxPrice}
+            </if>
+        </where>
+        ORDER BY p.create_time DESC
+    </select>
+
+</mapper>

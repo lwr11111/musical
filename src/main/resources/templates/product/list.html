@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>商品列表</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:"Microsoft YaHei",sans-serif; background:#f5f7fa; padding:24px; }
+        h3 { color:#2c3e50; margin-bottom:16px; border-bottom:2px solid #3498db; padding-bottom:8px; }
+
+        /* 搜索栏 */
+        .search-bar {
+            background:#fff; padding:16px 20px; border-radius:6px;
+            margin-bottom:16px; box-shadow:0 1px 6px rgba(0,0,0,0.06);
+            display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;
+        }
+        .search-bar .field { display:flex; flex-direction:column; }
+        .search-bar label { font-size:12px; color:#7f8c8d; margin-bottom:2px; }
+        .search-bar input, .search-bar select {
+            padding:7px 10px; border:1px solid #dcdfe6; border-radius:4px; font-size:13px; width:150px;
+        }
+        .search-bar button {
+            padding:7px 18px; background:#3498db; color:#fff;
+            border:none; border-radius:4px; cursor:pointer; font-size:13px;
+        }
+        .search-bar button:hover { background:#2980b9; }
+        .search-bar .btn-reset {
+            padding:7px 18px; background:#95a5a6; color:#fff;
+            border:none; border-radius:4px; cursor:pointer; font-size:13px; text-decoration:none;
+        }
+
+        /* 工具栏 */
+        .toolbar { margin-bottom:12px; }
+        .toolbar a {
+            display:inline-block; padding:8px 20px; background:#27ae60; color:#fff;
+            text-decoration:none; border-radius:4px; font-size:14px;
+        }
+
+        /* 表格 */
+        table { width:100%; border-collapse:collapse; background:#fff; border-radius:6px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,0.06); }
+        th { background:#34495e; color:#fff; padding:10px 12px; text-align:left; font-size:13px; }
+        td { padding:8px 12px; border-bottom:1px solid #ecf0f1; font-size:13px; }
+        tr:hover { background:#f8f9fa; }
+        .btn { padding:4px 12px; border-radius:3px; text-decoration:none; font-size:12px; margin-right:4px; }
+        .btn-edit { background:#27ae60; color:#fff; }
+        .btn-del { background:#e74c3c; color:#fff; }
+
+        /* 分页 */
+        .pagination {
+            margin-top:20px; display:flex; justify-content:center; align-items:center; gap:6px;
+        }
+        .pagination a, .pagination span {
+            display:inline-block; padding:6px 14px; border:1px solid #dcdfe6;
+            border-radius:4px; font-size:13px; color:#2c3e50; text-decoration:none;
+            background:#fff; transition:all 0.2s;
+        }
+        .pagination a:hover { background:#3498db; color:#fff; border-color:#3498db; }
+        .pagination .current { background:#3498db; color:#fff; border-color:#3498db; font-weight:bold; }
+        .pagination .disabled { color:#bdc3c7; cursor:not-allowed; pointer-events:none; }
+        .pagination .info { color:#7f8c8d; font-size:13px; margin-left:12px; }
+
+        .msg { color:#27ae60; margin-bottom:12px; font-size:14px; }
+    </style>
+</head>
+<body>
+<h3>🛒 商品列表</h3>
+<div class="msg" th:if="${msg}" th:text="${msg}"></div>
+
+<!-- ==================== 搜索表单 ==================== -->
+<form class="search-bar" id="searchForm" th:action="@{/product/list}" method="get">
+    <div class="field">
+        <label>商品名称</label>
+        <input type="text" name="name" th:value="${name}" placeholder="模糊搜索">
+    </div>
+    <div class="field">
+        <label>分类</label>
+        <select name="categoryId">
+            <option value="">全部</option>
+            <option th:each="cat : ${categoryList}"
+                    th:value="${cat.id}" th:text="${cat.name}"
+                    th:selected="${categoryId != null && categoryId == cat.id}">
+            </option>
+        </select>
+    </div>
+    <div class="field">
+        <label>最低价格</label>
+        <input type="number" name="minPrice" step="0.01" th:value="${minPrice}" placeholder="￥">
+    </div>
+    <div class="field">
+        <label>最高价格</label>
+        <input type="number" name="maxPrice" step="0.01" th:value="${maxPrice}" placeholder="￥">
+    </div>
+    <button type="submit">🔍 搜索</button>
+    <a class="btn-reset" href="/product/list">重置</a>
+</form>
+
+<!-- ==================== 工具栏 ==================== -->
+<div class="toolbar">
+    <a href="/product/addPage">➕ 新增商品</a>
+</div>
+
+<!-- ==================== 商品表格 ==================== -->
+<table>
+    <thead>
+        <tr>
+            <th>ID</th><th>商品名称</th><th>价格</th><th>库存</th>
+            <th>分类</th><th>描述</th><th>创建时间</th><th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="p : ${productList}">
+            <td th:text="${p.id}">1</td>
+            <td th:text="${p.name}">商品名</td>
+            <td>¥<span th:text="${#numbers.formatDecimal(p.price, 1, 2)}">0.00</span></td>
+            <td th:text="${p.stock}">100</td>
+            <td th:text="${p.categoryName}">分类</td>
+            <td th:text="${p.description}">描述</td>
+            <td th:text="${#dates.format(p.createTime, 'yyyy-MM-dd')}">2024-01-01</td>
+            <td>
+                <a class="btn btn-edit" th:href="@{/product/editPage/{id}(id=${p.id})}">编辑</a>
+                <a class="btn btn-del" th:href="@{/product/delete/{id}(id=${p.id})}"
+                   onclick="return confirm('确定删除该商品吗？')">删除</a>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(productList)}">
+            <td colspan="8" style="text-align:center;color:#95a5a6;padding:30px;">暂无商品数据</td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- ==================== 分页控件 ==================== -->
+<div class="pagination" th:if="${pageInfo != null && pageInfo.getPages() > 0}">
+    <!-- 首页 -->
+    <a th:classappend="${pageInfo.isFirstPage} ? 'disabled'"
+       th:href="@{/product/list(name=${name}, categoryId=${categoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, pageNum=1)}">首页</a>
+
+    <!-- 上一页 -->
+    <a th:classappend="${!pageInfo.hasPreviousPage} ? 'disabled'"
+       th:href="@{/product/list(name=${name}, categoryId=${categoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, pageNum=${pageInfo.prePage})}">上一页</a>
+
+    <!-- 页码（最多显示 7 页） -->
+    <th:block th:each="i : ${#numbers.sequence(
+        pageInfo.getNavigateFirstPage(),
+        pageInfo.getNavigateLastPage())}">
+        <a th:class="${i == pageInfo.pageNum} ? 'current'"
+           th:text="${i}"
+           th:href="@{/product/list(name=${name}, categoryId=${categoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, pageNum=${i})}">1</a>
+    </th:block>
+
+    <!-- 下一页 -->
+    <a th:classappend="${!pageInfo.hasNextPage} ? 'disabled'"
+       th:href="@{/product/list(name=${name}, categoryId=${categoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, pageNum=${pageInfo.nextPage})}">下一页</a>
+
+    <!-- 尾页 -->
+    <a th:classappend="${pageInfo.isLastPage} ? 'disabled'"
+       th:href="@{/product/list(name=${name}, categoryId=${categoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, pageNum=${pageInfo.pages})}">尾页</a>
+
+    <!-- 信息 -->
+    <span class="info">
+        共 <strong th:text="${pageInfo.total}">0</strong> 条，
+        第 <strong th:text="${pageInfo.pageNum}">1</strong> /
+        <strong th:text="${pageInfo.pages}">1</strong> 页
+    </span>
+</div>
+
+<!-- ==================== JS：浏览器回退时保持搜索条件（URL 参数） ==================== -->
+<script>
+    /** 浏览器前进/后退时，URL 中的查询参数自然保持；无需额外 JS 缓存 */
+    /** 搜索表单重置按钮已使用 /product/list 不带参数实现清空条件 */
+</script>
+</body>
+</html>
